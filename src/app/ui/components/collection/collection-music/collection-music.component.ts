@@ -109,6 +109,12 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
         );
 
         this.subscription.add(
+            this.playbackService.tracksAddedToQueue$.subscribe(() => {
+                this.updateRightPaneTracks();
+            }),
+        );
+
+        this.subscription.add(
             this.indexingService.indexingFinished$.subscribe(() => {
                 PromiseUtils.noAwait(this.fillListsAsync());
             }),
@@ -139,6 +145,8 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
         }
 
         this.selectedFolderItem = item;
+        this.musicOrder = MusicOrder.Alphabetical;
+        this.updateMusicOrderText(this.musicOrder);
         const tracksForFolder = await this.trackService.getTracksInSubfolderAsync(item.path);
         this.currentFolderRawTracks = tracksForFolder.tracks;
         this.applyCurrentMusicOrder();
@@ -146,6 +154,8 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
 
     public selectAllFolders(): void {
         this.selectedFolderItem = undefined;
+        this.musicOrder = MusicOrder.ReverseByDateModified;
+        this.updateMusicOrderText(this.musicOrder);
         const allTracks = this.trackService.getVisibleTracks();
         this.currentFolderRawTracks = allTracks.tracks;
         this.applyCurrentMusicOrder();
@@ -248,7 +258,12 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
         const centerTrackModels = new TrackModels();
         centerTrackModels.tracks = sortedTracks;
         this.centerTracks = centerTrackModels;
-        this.tracks = this.centerTracks;
+
+        // La lista/playlist de la derecha solo se inicializa al arrancar la app
+        // No se sobreescribe al cambiar de orden o carpeta hasta que se reproduzca una canción
+        if (!this.tracks || this.tracks.numberOfTracks === 0) {
+            this.tracks = this.centerTracks;
+        }
 
         // Generar un AlbumModel (tarjeta) por cada canción individual, preservando el orden exacto de sortedTracks
         const allAlbumModels = this.albumService.getAllAlbums();
@@ -298,7 +313,12 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
             this.applyCurrentMusicOrder();
 
             await this.scheduler.sleepAsync(Constants.shortListLoadDelayMilliseconds);
-            this.updateRightPaneTracks();
+            const queueTracks = this.playbackService.playbackQueue;
+            if (queueTracks && queueTracks.numberOfTracks > 0) {
+                this.tracks = queueTracks;
+            } else {
+                this.tracks = this.centerTracks;
+            }
         } catch (e: unknown) {
             this.logger.error(e, 'Could not fill lists', 'CollectionMusicComponent', 'fillListsAsync');
         }
@@ -374,13 +394,8 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
 
     private updateRightPaneTracks(): void {
         const queueTracks = this.playbackService.playbackQueue;
-        if (this.playbackService.isPlaying && queueTracks && queueTracks.numberOfTracks > 0) {
+        if (queueTracks && queueTracks.numberOfTracks > 0) {
             this.tracks = queueTracks;
-            return;
-        }
-
-        if (this.centerTracks && this.centerTracks.numberOfTracks > 0) {
-            this.tracks = this.centerTracks;
         }
     }
 }

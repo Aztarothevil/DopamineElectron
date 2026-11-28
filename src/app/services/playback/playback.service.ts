@@ -37,6 +37,7 @@ export class PlaybackService {
     private playbackResumed: Subject<void> = new Subject();
     private playbackStopped: Subject<void> = new Subject();
     private playbackSkipped: Subject<void> = new Subject();
+    private tracksAddedToQueue: Subject<TrackModel[]> = new Subject();
     private _progress: PlaybackProgress = new PlaybackProgress(0, 0);
     private _volume: number = 0;
     private _loopMode: LoopMode = LoopMode.None;
@@ -143,6 +144,7 @@ export class PlaybackService {
     public playbackResumed$: Observable<void> = this.playbackResumed.asObservable();
     public playbackStopped$: Observable<void> = this.playbackStopped.asObservable();
     public playbackSkipped$: Observable<void> = this.playbackSkipped.asObservable();
+    public tracksAddedToQueue$: Observable<TrackModel[]> = this.tracksAddedToQueue.asObservable();
 
     public async enqueueAndPlayTracksAsync(tracksToEnqueue: TrackModel[]): Promise<void> {
         if (tracksToEnqueue.length === 0) {
@@ -205,6 +207,7 @@ export class PlaybackService {
 
         this.queue.addTracks(tracksToAdd);
         this.scheduleQueueSave();
+        this.tracksAddedToQueue.next(tracksToAdd);
         await this.notifyOfTracksAddedToPlaybackQueueAsync(tracksToAdd.length);
     }
 

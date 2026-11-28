@@ -349,6 +349,13 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     }
 
     public async onAddToQueueAsync(album: AlbumModel): Promise<void> {
+        if (this.songsQueueMode && album.trackPath && this.contextTracks && this.contextTracks.length > 0) {
+            const track = this.contextTracks.find((t) => t.path === album.trackPath);
+            if (track) {
+                await this.playbackService.addTracksToQueueAsync([track]);
+                return;
+            }
+        }
         await this.playbackService.addAlbumToQueueAsync(album);
     }
 

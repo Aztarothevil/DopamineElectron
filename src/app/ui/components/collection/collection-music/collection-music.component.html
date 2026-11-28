@@ -63,7 +63,7 @@
             <div class="right-side-pane fill">
                 <app-track-browser
                     class="p-2 fill"
-                    [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
+                    [tracks]="this.tracks"
                     [(tracksPersister)]="this.tracksPersister"
                     [showOrdering]="false"
                     [canShowHeader]="false"
