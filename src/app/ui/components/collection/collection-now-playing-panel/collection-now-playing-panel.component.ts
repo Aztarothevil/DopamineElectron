@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
 import { StringUtils } from '../../../../common/utils/string-utils';
@@ -11,6 +12,8 @@ import { PlaybackInformationService } from '../../../../services/playback-inform
 import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 import { PlaybackService } from '../../../../services/playback/playback.service';
 import { PlaybackProgress } from '../../../../services/playback/playback-progress';
+import { DesktopBase } from '../../../../common/io/desktop.base';
+import { ContextMenuOpener } from '../../context-menu-opener';
 
 import { LrcLyricsGetter } from '../../../../services/lyrics/lrc-lyrics-getter';
 
@@ -66,6 +69,9 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
     @ViewChild('lyricsEditor')
     public lyricsEditor: ElementRef<HTMLTextAreaElement> | undefined;
 
+    @ViewChild('lyricsContextMenuAnchor', { read: MatMenuTrigger, static: false })
+    public lyricsContextMenu: MatMenuTrigger;
+
     public isEditingLyrics: boolean = false;
     public editingLyricsText: string = '';
     public isSavingLyrics: boolean = false;
@@ -73,12 +79,14 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
     public constructor(
         public settings: SettingsBase,
         public playbackService: PlaybackService,
+        public contextMenuOpener: ContextMenuOpener,
         private playbackInformationService: PlaybackInformationService,
         private lyricsService: LyricsServiceBase,
         private lrcLyricsGetter: LrcLyricsGetter,
         private appearanceService: AppearanceServiceBase,
         private fileMetadataFactory: FileMetadataFactoryBase,
         private indexingService: IndexingService,
+        private desktop: DesktopBase,
     ) {}
 
     public get hasLyrics(): boolean {
@@ -717,5 +725,23 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
                 textarea.setSelectionRange(caretIndex, caretIndex);
             }
         }
+    }
+
+    public onLyricsContextMenu(event: MouseEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.contextMenuOpener.open(this.lyricsContextMenu, event, undefined);
+    }
+
+    public async searchLyricsOnlineAsync(): Promise<void> {
+        if (!this.track) {
+            return;
+        }
+
+        const artist = this.track.artists || '';
+        const title = this.track.title || '';
+        const query = encodeURIComponent(`${artist} ${title} lyrics`.trim());
+        const googleUrl = `https://www.google.com/search?q=${query}`;
+        await this.desktop.openLinkAsync(googleUrl);
     }
 }

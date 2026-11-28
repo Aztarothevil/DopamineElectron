@@ -46,16 +46,6 @@
                             <span class="badge-text">{{ lyrics.sourceName || 'Online' }}</span>
                         </ng-container>
                     </div>
-
-                    <!-- Botón para editar o añadir letras estilo WPF -->
-                    <div
-                        *ngIf="!isEditingLyrics"
-                        class="lyrics-edit-btn pointer ml-2"
-                        (click)="startEditingLyrics()"
-                        [matTooltip]="(hasLyrics ? 'Language_Edit' : 'Language_Add_Lyrics') | translate"
-                    >
-                        <i class="las la-edit"></i>
-                    </div>
                 </div>
             </div>
 
@@ -176,7 +166,7 @@
         </div>
 
         <!-- Contenedor de Letras con scroll continuo estilo WPF (todas las líneas visibles, centradas y con resaltado) -->
-        <div *ngIf="!isEditingLyrics" class="lyrics-container" #lyricsScrollContainer>
+        <div *ngIf="!isEditingLyrics" class="lyrics-container" #lyricsScrollContainer (contextmenu)="onLyricsContextMenu($event)">
             <div *ngIf="isBusy" class="lyrics-spinner">
                 <mat-spinner [diameter]="30"></mat-spinner>
             </div>
@@ -212,3 +202,22 @@
         <span>{{ 'nothing-playing' | translate }}</span>
     </div>
 </div>
+
+<div
+    #lyricsContextMenuAnchor
+    style="visibility: hidden; position: fixed"
+    [style.left]="contextMenuOpener.positionX"
+    [style.top]="contextMenuOpener.positionY"
+    [matMenuTriggerFor]="lyricsContextMenu"
+></div>
+
+<mat-menu #lyricsContextMenu="matMenu">
+    <button mat-menu-item (click)="searchLyricsOnlineAsync()">
+        <i class="las la-search mr-2"></i>
+        <span>Search online</span>
+    </button>
+    <button mat-menu-item (click)="startEditingLyrics()">
+        <i class="las la-edit mr-2"></i>
+        <span>{{ 'edit' | translate }}</span>
+    </button>
+</mat-menu>
