@@ -1,4 +1,5 @@
 .app-collection-now-playing-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -8,7 +9,36 @@
     overflow: hidden;
     user-select: none;
 
+    .panel-background-image {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        opacity: 0.18;
+        filter: blur(16px);
+        z-index: 0;
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+    }
+
+    .panel-background-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.45) 100%);
+        z-index: 1;
+        pointer-events: none;
+    }
+
     .panel-content {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
         height: 100%;

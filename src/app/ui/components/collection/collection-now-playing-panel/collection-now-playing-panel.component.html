@@ -1,4 +1,12 @@
 <div class="app-collection-now-playing-panel">
+    <!-- Imagen de fondo difuminada de la portada en reproducción -->
+    <div
+        *ngIf="backgroundImageUrl"
+        class="panel-background-image"
+        [style.background-image]="'url(' + backgroundImageUrl + ')'"
+    ></div>
+    <div *ngIf="backgroundImageUrl" class="panel-background-overlay"></div>
+
     <div *ngIf="track" class="panel-content">
         <!-- Bloque superior horizontal: Portada a la izquierda + Metadatos a la derecha -->
         <div class="top-info-block d-flex flex-row align-items-start mb-2">

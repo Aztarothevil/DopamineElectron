@@ -41,6 +41,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
     public isBusy: boolean = false;
     public track: TrackModel | undefined;
     public coverSize: number = 220;
+    public backgroundImageUrl: string = '';
     public lyricLines: LyricLineItem[] = [];
     public activeLyricIndex: number = -1;
     private highlightTimerId: number | undefined;
@@ -121,6 +122,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         this.startScrollAnimation();
         const currentPlaybackInfo: PlaybackInformation = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
         this.track = currentPlaybackInfo.track;
+        this.backgroundImageUrl = currentPlaybackInfo.imageUrl || '';
         await this.loadLyricsAsync(this.track);
     }
 
@@ -186,6 +188,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.playbackInformationService.playingNextTrack$.subscribe((info: PlaybackInformation) => {
                 this.track = info.track;
+                this.backgroundImageUrl = info.imageUrl || '';
                 PromiseUtils.noAwait(this.loadLyricsAsync(info.track));
             }),
         );
@@ -193,6 +196,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.playbackInformationService.playingPreviousTrack$.subscribe((info: PlaybackInformation) => {
                 this.track = info.track;
+                this.backgroundImageUrl = info.imageUrl || '';
                 PromiseUtils.noAwait(this.loadLyricsAsync(info.track));
             }),
         );
@@ -200,6 +204,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.playbackInformationService.playingNoTrack$.subscribe(() => {
                 this.track = undefined;
+                this.backgroundImageUrl = '';
                 this._lyrics = undefined;
                 this.lyricLines = [];
                 this.activeLyricIndex = -1;
