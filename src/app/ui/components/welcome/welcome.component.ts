@@ -20,7 +20,7 @@ export class WelcomeComponent extends AnimatedPage {
         super();
     }
 
-    public totalPages: number = 7;
+    public totalPages: number = 6;
 
     public get currentPage(): number {
         return this.page;

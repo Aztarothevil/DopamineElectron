@@ -277,12 +277,7 @@ export class EditSmartPlaylistDialogComponent implements OnInit {
     public stars: number[] = [1, 2, 3, 4, 5];
 
     public onRatingStarClick(event: MouseEvent, filter: SmartPlaylistFilter, starIndex: number): void {
-        const target = event.currentTarget as HTMLElement;
-        const rect = target.getBoundingClientRect();
-        const clickX = event.clientX - rect.left;
-        const half = clickX < rect.width / 2;
-
-        let newRating = (starIndex - 1) * 2 + (half ? 1 : 2);
+        let newRating = starIndex;
 
         const currentRating = parseInt(filter.value, 10);
         if (!isNaN(currentRating) && currentRating === newRating) {
@@ -296,15 +291,8 @@ export class EditSmartPlaylistDialogComponent implements OnInit {
         const parsed = parseInt(filter.value, 10);
         const rating = isNaN(parsed) ? 0 : parsed;
 
-        const fullValue = starIndex * 2;
-        const halfValue = fullValue - 1;
-
-        if (rating >= fullValue) {
+        if (rating >= starIndex) {
             return 'fas fa-star accent-color-important';
-        }
-
-        if (rating === halfValue) {
-            return 'fas fa-star-half-alt accent-color-important';
         }
 
         return 'far fa-star secondary-text';

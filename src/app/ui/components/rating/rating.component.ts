@@ -39,15 +39,8 @@ export class RatingComponent {
     public stars = [1, 2, 3, 4, 5];
 
     public async onStarClickAsync(event: MouseEvent, starIndex: number): Promise<void> {
-        const target = event.currentTarget as HTMLElement;
-        const rect = target.getBoundingClientRect();
-        const clickX = event.clientX - rect.left;
-        const half = clickX < rect.width / 2; // left = half star
-
-        // Each star = 2 points
-        // star 1 → 0–2
-        // star 2 → 2–4 ...
-        let newRating = (starIndex - 1) * 2 + (half ? 1 : 2);
+        // Direct 1-5 rating without half-stars
+        let newRating = starIndex;
 
         // Clicking same rating again resets to 0
         if (this._track.rating === newRating) {
@@ -62,17 +55,11 @@ export class RatingComponent {
             return 'far fa-star secondary-text';
         }
 
-        const rating = this._track.rating;
+        const rating = this._track.rating ?? 0;
 
-        const fullValue = starIndex * 2; // 2,4,6,8,10
-        const halfValue = fullValue - 1; // 1,3,5,7,9
-
-        if (rating >= fullValue) {
+        // In 1-5 scale, a star is full if current rating >= starIndex
+        if (rating >= starIndex) {
             return 'fas fa-star accent-color-important'; // full
-        }
-
-        if (rating === halfValue) {
-            return 'fas fa-star-half-alt accent-color-important'; // half
         }
 
         return 'far fa-star secondary-text'; // empty

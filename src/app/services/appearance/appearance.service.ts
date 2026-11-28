@@ -407,7 +407,7 @@ export class AppearanceService implements AppearanceServiceBase {
         let themeFromSettings: Theme | undefined = this.themes.find((x) => x.name === this.settings.theme);
 
         if (themeFromSettings == undefined) {
-            themeFromSettings = this.themes.find((x) => x.name === 'Dopamine');
+            themeFromSettings = this.themes.find((x) => x.name === 'Deep Dark') ?? this.themes.find((x) => x.name === 'Dopamine');
 
             if (themeFromSettings == undefined) {
                 themeFromSettings = this.themes[0];

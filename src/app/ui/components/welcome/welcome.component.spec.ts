@@ -28,13 +28,13 @@ describe('WelcomeComponent', () => {
             expect(component).toBeDefined();
         });
 
-        it('should have 7 pages', () => {
+        it('should have 6 pages', () => {
             // Arrange
 
             // Act
 
             // Assert
-            expect(component.totalPages).toEqual(7);
+            expect(component.totalPages).toEqual(6);
         });
     });
 

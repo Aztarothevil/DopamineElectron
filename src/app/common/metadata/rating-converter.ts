@@ -24,61 +24,50 @@ export class RatingConverter {
             case 0:
                 return 0;
             case 1:
-                return 13;
-            case 2:
                 return 1;
-            case 3:
-                return 54;
-            case 4:
+            case 2:
                 return 64;
-            case 5:
-                return 118;
-            case 6:
+            case 3:
                 return 128;
-            case 7:
-                return 186;
-            case 8:
+            case 4:
                 return 196;
-            case 9:
-                return 242;
-            case 10:
+            case 5:
                 return 255;
             default:
-                // Should not happen
+                if (starRating > 5) {
+                    return 255;
+                }
                 return 0;
         }
     }
 
     public static popMToStarRating(popMRating: number): number {
-        // Full stars can be directly mapped
+        // Full stars (1 to 5) directly mapped
         if (popMRating === 0) {
             return 0;
         } else if (popMRating === 1) {
-            return 2;
+            return 1;
         } else if (popMRating === 64) {
-            return 4;
+            return 2;
         } else if (popMRating === 128) {
-            return 6;
+            return 3;
         } else if (popMRating === 196) {
-            return 8;
-        } else if (popMRating === 255) {
-            return 10;
+            return 4;
+        } else if (popMRating >= 255) {
+            return 5;
         }
 
-        // Half stars
-        if (popMRating < 54) {
+        // Buckets for arbitrary POPM values (mapped to closest full star 1-5)
+        if (popMRating < 32) {
             return 1;
-        } else if (popMRating < 64) {
+        } else if (popMRating < 96) {
+            return 2;
+        } else if (popMRating < 162) {
             return 3;
-        } else if (popMRating < 128) {
-            return 5;
-        } else if (popMRating < 196) {
-            return 7;
-        } else if (popMRating < 255) {
-            return 9;
+        } else if (popMRating < 225) {
+            return 4;
         } else {
-            // Should not happen
-            return 0;
+            return 5;
         }
     }
 }

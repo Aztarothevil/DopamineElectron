@@ -21,12 +21,9 @@
                 <!-- Music -->
                 <app-welcome-music *ngIf="this.leftToRight(3)" [@enterLeftToRight]></app-welcome-music>
                 <app-welcome-music *ngIf="this.rightToLeft(3)" [@enterRightToLeft]></app-welcome-music>
-                <!-- Online -->
-                <app-welcome-online *ngIf="this.leftToRight(4)" [@enterLeftToRight]></app-welcome-online>
-                <app-welcome-online *ngIf="this.rightToLeft(4)" [@enterRightToLeft]></app-welcome-online>
                 <!-- Done -->
-                <app-welcome-done *ngIf="this.leftToRight(5)" [@enterLeftToRight]></app-welcome-done>
-                <app-welcome-done *ngIf="this.rightToLeft(5)" [@enterRightToLeft]></app-welcome-done>
+                <app-welcome-done *ngIf="this.leftToRight(4)" [@enterLeftToRight]></app-welcome-done>
+                <app-welcome-done *ngIf="this.rightToLeft(4)" [@enterRightToLeft]></app-welcome-done>
             </div>
             <app-step-indicator
                 class="my-5 fade-in-animation animation-duration-2s animation-delay-3s"

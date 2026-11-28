@@ -259,13 +259,14 @@ export class TagLibFileMetadata implements IFileMetadata {
                         const rawVal = parseFloat(values[0]);
                         if (!isNaN(rawVal) && rawVal > 0) {
                             if (rawVal <= 5) {
-                                // Escala de 1 a 5 estrellas -> convertir a escala Dopamine de 1 a 10 (2 puntos por estrella)
-                                return Math.round(rawVal * 2);
-                            } else if (rawVal <= 10) {
+                                // Escala de 1 a 5 estrellas
                                 return Math.round(rawVal);
+                            } else if (rawVal <= 10) {
+                                // Escala de 10 puntos -> convertir a 1-5 estrellas
+                                return Math.round(rawVal / 2);
                             } else if (rawVal <= 100) {
-                                // Escala porcentual (ej: MediaMonkey 20, 40, 60, 80, 100)
-                                return Math.round((rawVal / 100) * 10);
+                                // Escala porcentual (ej: MediaMonkey 20, 40, 60, 80, 100) -> 1 a 5
+                                return Math.max(1, Math.min(5, Math.round((rawVal / 100) * 5)));
                             } else if (rawVal <= 255) {
                                 // Escala POPM en Vorbis comment
                                 return RatingConverter.popMToStarRating(Math.round(rawVal));
@@ -297,7 +298,7 @@ export class TagLibFileMetadata implements IFileMetadata {
         try {
             const xiphTag = tagLibFile.getTag(TagTypes.Xiph, false) as XiphComment | undefined;
             if (xiphTag) {
-                const starVal = rating > 0 ? (rating / 2).toString() : '0';
+                const starVal = rating > 0 ? rating.toString() : '0';
                 xiphTag.setFieldAsStrings('RATING WMP', starVal);
             }
         } catch {

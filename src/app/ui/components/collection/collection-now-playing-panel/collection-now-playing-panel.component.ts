@@ -413,7 +413,7 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
      * avanzando de forma continua sin pausas bruscas.
      */
     private calculateContinuousScrollTarget(container: HTMLElement, currentMs: number): number | undefined {
-        const targetViewportAnchor = container.clientHeight * 0.30; // 20% arriba del centro (30% del viewport)
+        const targetViewportAnchor = container.clientHeight * 0.40; // 10% arriba del centro (40% del viewport)
 
         // Encontrar la línea actual y la siguiente línea con timestamp mayor
         let currentIdx = -1;

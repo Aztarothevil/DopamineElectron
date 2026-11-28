@@ -184,30 +184,22 @@ describe('RatingComponent', () => {
         });
 
         describe('full stars', () => {
-            it('star 1 should be full when rating >= 2', () => {
-                ratingComponent.track = createTrackModelWithRating(2);
+            it('star 1 should be full when rating >= 1', () => {
+                ratingComponent.track = createTrackModelWithRating(1);
 
                 expect(ratingComponent.getStarClass(1)).toEqual('fas fa-star accent-color-important');
             });
 
-            it('star 3 should be full when rating >= 6', () => {
-                ratingComponent.track = createTrackModelWithRating(6);
+            it('star 3 should be full when rating >= 3', () => {
+                ratingComponent.track = createTrackModelWithRating(3);
 
                 expect(ratingComponent.getStarClass(3)).toEqual('fas fa-star accent-color-important');
             });
-        });
 
-        describe('half stars', () => {
-            it('star 1 should be half when rating = 1', () => {
-                ratingComponent.track = createTrackModelWithRating(1);
+            it('star 5 should be full when rating = 5', () => {
+                ratingComponent.track = createTrackModelWithRating(5);
 
-                expect(ratingComponent.getStarClass(1)).toEqual('fas fa-star-half-alt accent-color-important');
-            });
-
-            it('star 4 should be half when rating = 7 (half of star 4)', () => {
-                ratingComponent.track = createTrackModelWithRating(7);
-
-                expect(ratingComponent.getStarClass(4)).toEqual('fas fa-star-half-alt accent-color-important');
+                expect(ratingComponent.getStarClass(5)).toEqual('fas fa-star accent-color-important');
             });
         });
 
@@ -218,8 +210,8 @@ describe('RatingComponent', () => {
                 expect(ratingComponent.getStarClass(1)).toEqual('far fa-star secondary-text');
             });
 
-            it('star 5 should be empty when rating = 8', () => {
-                ratingComponent.track = createTrackModelWithRating(8);
+            it('star 5 should be empty when rating = 4', () => {
+                ratingComponent.track = createTrackModelWithRating(4);
 
                 expect(ratingComponent.getStarClass(5)).toEqual('far fa-star secondary-text');
             });

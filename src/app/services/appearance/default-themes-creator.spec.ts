@@ -23,18 +23,19 @@ describe('DefaultThemesCreator', () => {
             const defaultThemes: Theme[] = defaultThemesCreator.createAllThemes();
 
             // Assert
-            expect(defaultThemes.length).toEqual(11);
-            expect(defaultThemes[0].name).toEqual('Dopamine');
-            expect(defaultThemes[1].name).toEqual('Adwaita');
-            expect(defaultThemes[2].name).toEqual('Zune');
-            expect(defaultThemes[3].name).toEqual('Beats');
-            expect(defaultThemes[4].name).toEqual('Naughty');
-            expect(defaultThemes[5].name).toEqual('Ubuntu');
-            expect(defaultThemes[6].name).toEqual('Manjaro');
-            expect(defaultThemes[7].name).toEqual('Palenight');
-            expect(defaultThemes[8].name).toEqual('Catppuccin');
-            expect(defaultThemes[9].name).toEqual('Dracula');
-            expect(defaultThemes[10].name).toEqual('Kadbury');
+            expect(defaultThemes.length).toEqual(12);
+            expect(defaultThemes[0].name).toEqual('Deep Dark');
+            expect(defaultThemes[1].name).toEqual('Dopamine');
+            expect(defaultThemes[2].name).toEqual('Adwaita');
+            expect(defaultThemes[3].name).toEqual('Zune');
+            expect(defaultThemes[4].name).toEqual('Beats');
+            expect(defaultThemes[5].name).toEqual('Naughty');
+            expect(defaultThemes[6].name).toEqual('Ubuntu');
+            expect(defaultThemes[7].name).toEqual('Manjaro');
+            expect(defaultThemes[8].name).toEqual('Palenight');
+            expect(defaultThemes[9].name).toEqual('Catppuccin');
+            expect(defaultThemes[10].name).toEqual('Dracula');
+            expect(defaultThemes[11].name).toEqual('Kadbury');
         });
     });
 });

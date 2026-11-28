@@ -4,6 +4,7 @@ import { ThemeAuthor } from './theme/theme-author';
 import { AdwaitaTheme } from './themes/adwaita-theme';
 import { BeatsTheme } from './themes/beats-theme';
 import { CatppuccinTheme } from './themes/catppuccin-theme';
+import { DeepDarkTheme } from './themes/deep-dark-theme';
 import { DopamineTheme } from './themes/dopamine-theme';
 import { DraculaTheme } from './themes/dracula-theme';
 import { KadburyTheme } from './themes/kadbury-theme';
@@ -21,6 +22,7 @@ export class DefaultThemesCreator {
 
     public createAllThemes(): Theme[] {
         return [
+            DeepDarkTheme.create(this.author),
             DopamineTheme.create(this.author),
             AdwaitaTheme.create(this.author),
             ZuneTheme.create(this.author),
