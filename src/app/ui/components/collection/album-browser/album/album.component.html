@@ -10,6 +10,7 @@
             class="app-album-border"
             [ngClass]="{
                 'is-playing': this.album.isPlaying,
+                'is-flashing': this.album.isFlashing,
                 'is-selected': this.isSelected,
                 'app-album-rounded': !this.settings.showSquareImages
             }"

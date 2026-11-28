@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { IOutputData } from 'angular-split';
 import { Subscription } from 'rxjs';
 import { Constants } from '../../../../common/application/constants';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 import { Logger } from '../../../../common/logger';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
 import { AlbumModel } from '../../../../services/album/album-model';
@@ -46,10 +47,33 @@ export interface FolderGroupDisplay {
 export class CollectionMusicComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
 
-    public folderPaneSize: number = 6;
-    public nowPlayingPaneSize: number = 24;
-    public albumsPaneSize: number = 52;
-    public tracksPaneSize: number = 18;
+    public get folderPaneSize(): number {
+        return this.settings.musicFoldersPaneWidthPercent || 6;
+    }
+    public set folderPaneSize(value: number) {
+        this.settings.musicFoldersPaneWidthPercent = value;
+    }
+
+    public get nowPlayingPaneSize(): number {
+        return this.settings.musicNowPlayingPaneWidthPercent || 24;
+    }
+    public set nowPlayingPaneSize(value: number) {
+        this.settings.musicNowPlayingPaneWidthPercent = value;
+    }
+
+    public get albumsPaneSize(): number {
+        return this.settings.musicAlbumsPaneWidthPercent || 52;
+    }
+    public set albumsPaneSize(value: number) {
+        this.settings.musicAlbumsPaneWidthPercent = value;
+    }
+
+    public get tracksPaneSize(): number {
+        return this.settings.musicTracksPaneWidthPercent || 18;
+    }
+    public set tracksPaneSize(value: number) {
+        this.settings.musicTracksPaneWidthPercent = value;
+    }
 
     public folders: FolderModel[] = [];
     public folderGroups: FolderGroupDisplay[] = [];
@@ -86,7 +110,8 @@ export class CollectionMusicComponent implements OnInit, OnDestroy {
         private playbackService: PlaybackService,
         private scheduler: SchedulerBase,
         private trackSorter: TrackSorter,
-        private translatorService: TranslatorServiceBase,
+        public translatorService: TranslatorServiceBase,
+        public settings: SettingsBase,
         private applicationPaths: ApplicationPaths,
         private logger: Logger,
     ) {}

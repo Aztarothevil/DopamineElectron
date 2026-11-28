@@ -27,6 +27,10 @@ export abstract class SettingsBase {
     public abstract genresRightPaneWidthPercent: number;
     public abstract playlistsLeftPaneWidthPercent: number;
     public abstract playlistsRightPaneWidthPercent: number;
+    public abstract musicFoldersPaneWidthPercent: number;
+    public abstract musicNowPlayingPaneWidthPercent: number;
+    public abstract musicAlbumsPaneWidthPercent: number;
+    public abstract musicTracksPaneWidthPercent: number;
     public abstract volume: number;
     public abstract selectedCollectionPage: number;
     public abstract foldersTabOpenedFolder: string;

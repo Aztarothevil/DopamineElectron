@@ -63,6 +63,10 @@ export class SettingsMock implements SettingsBase {
     public minimizeToNotificationArea: boolean;
     public playlistsLeftPaneWidthPercent: number;
     public playlistsRightPaneWidthPercent: number;
+    public musicFoldersPaneWidthPercent: number;
+    public musicNowPlayingPaneWidthPercent: number;
+    public musicAlbumsPaneWidthPercent: number;
+    public musicTracksPaneWidthPercent: number;
     public playlistsTabSelectedPlaylist: string;
     public playlistsTabSelectedPlaylistFolder: string;
     public playlistsTabSelectedPlaylistOrder: string;

@@ -41,6 +41,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     private _albumsPersister: BaseAlbumsPersister;
     private availableWidthInPixels: number = 0;
     private destroy$ = new Subject<void>();
+    private flashTimeoutId: number | undefined;
 
     public constructor(
         public trackService: TrackServiceBase,
@@ -87,6 +88,11 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public ngOnDestroy(): void {
         this.disposeScrollPosition(this.scrollPositionKey);
+
+        if (this.flashTimeoutId !== undefined) {
+            clearTimeout(this.flashTimeoutId);
+            this.flashTimeoutId = undefined;
+        }
 
         this.destroy$.next();
         this.destroy$.complete();
@@ -175,13 +181,33 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             ? this.albumRows.flatMap((row) => row.albums)
             : this.albums;
 
+        if (this.flashTimeoutId !== undefined) {
+            clearTimeout(this.flashTimeoutId);
+            this.flashTimeoutId = undefined;
+        }
+
         for (const album of allAlbums) {
+            const wasPlaying = album.isPlaying;
             if (this.songsQueueMode && album.trackPath && currentTrackPath) {
                 album.isPlaying = album.trackPath === currentTrackPath;
             } else {
                 album.isPlaying = currentAlbumKey != undefined && currentAlbumKey.length > 0 && album.albumKey === currentAlbumKey;
             }
+
+            if (album.isPlaying) {
+                album.isFlashing = true;
+            } else {
+                album.isFlashing = false;
+            }
         }
+
+        // Dejar de parpadear después de 5 segundos
+        this.flashTimeoutId = window.setTimeout(() => {
+            for (const album of allAlbums) {
+                album.isFlashing = false;
+            }
+            this.flashTimeoutId = undefined;
+        }, 5000);
     }
 
     public scrollToPlayingAlbum(scrollOnlyIfNotInView: boolean = true): void {

@@ -21,6 +21,24 @@ $tile-size: calc(#{$cover-size} + 4px);
     border: 2px solid var(--theme-primary-color) !important;
 }
 
+@keyframes track-flash-pulse {
+    0%, 100% {
+        border-color: var(--theme-primary-color) !important;
+        box-shadow: 0 0 16px 4px var(--theme-primary-color);
+        transform: scale(1.04);
+    }
+    50% {
+        border-color: #ffffff !important;
+        box-shadow: 0 0 24px 8px #ffffff;
+        transform: scale(1.06);
+    }
+}
+
+.app-album-border.is-flashing {
+    animation: track-flash-pulse 0.8s ease-in-out infinite !important;
+    z-index: 10;
+}
+
 .app-album-border.is-playing .app-album__information,
 .app-album-border.is-selected .app-album__information {
     background: #dfdfdf !important; // Brush_AlbumTileInfoBackgroundSelected (Color_LightGrey5)

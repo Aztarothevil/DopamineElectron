@@ -283,6 +283,42 @@ export class Settings implements SettingsBase {
         this.set('playlistsRightPaneWidthPercent', v);
     }
 
+    // musicFoldersPaneWidthPercent
+    public get musicFoldersPaneWidthPercent(): number {
+        return this.get<number>('musicFoldersPaneWidthPercent');
+    }
+
+    public set musicFoldersPaneWidthPercent(v: number) {
+        this.set('musicFoldersPaneWidthPercent', v);
+    }
+
+    // musicNowPlayingPaneWidthPercent
+    public get musicNowPlayingPaneWidthPercent(): number {
+        return this.get<number>('musicNowPlayingPaneWidthPercent');
+    }
+
+    public set musicNowPlayingPaneWidthPercent(v: number) {
+        this.set('musicNowPlayingPaneWidthPercent', v);
+    }
+
+    // musicAlbumsPaneWidthPercent
+    public get musicAlbumsPaneWidthPercent(): number {
+        return this.get<number>('musicAlbumsPaneWidthPercent');
+    }
+
+    public set musicAlbumsPaneWidthPercent(v: number) {
+        this.set('musicAlbumsPaneWidthPercent', v);
+    }
+
+    // musicTracksPaneWidthPercent
+    public get musicTracksPaneWidthPercent(): number {
+        return this.get<number>('musicTracksPaneWidthPercent');
+    }
+
+    public set musicTracksPaneWidthPercent(v: number) {
+        this.set('musicTracksPaneWidthPercent', v);
+    }
+
     // volume
     public get volume(): number {
         return this.get<number>('volume');
