@@ -67,6 +67,8 @@ describe('AlbumBrowserComponent', () => {
         trackServiceMock = Mock.ofType<TrackServiceBase>();
         playbackServiceMock = Mock.ofType<PlaybackService>();
         playbackServiceMock.setup((x) => x.playbackStarted$).returns(() => new Subject<PlaybackStarted>().asObservable());
+        playbackServiceMock.setup((x) => x.playbackPaused$).returns(() => new Subject<void>().asObservable());
+        playbackServiceMock.setup((x) => x.playbackResumed$).returns(() => new Subject<void>().asObservable());
         playbackServiceMock.setup((x) => x.playbackStopped$).returns(() => new Subject<void>().asObservable());
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
         applicationServiceMock = Mock.ofType<ApplicationServiceBase>();
