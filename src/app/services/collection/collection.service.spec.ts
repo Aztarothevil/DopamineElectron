@@ -182,4 +182,15 @@ describe('CollectionService', () => {
             expect(returnValue).toBeTruthy();
         });
     });
+
+    describe('notifyCollectionChanged', () => {
+        it('should notify that the collection has changed', (done) => {
+            service.collectionChanged$.subscribe(() => {
+                expect(true).toBeTruthy();
+                done();
+            });
+
+            service.notifyCollectionChanged();
+        });
+    });
 });

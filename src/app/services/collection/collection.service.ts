@@ -52,4 +52,8 @@ export class CollectionService implements CollectionServiceBase {
 
         return couldDeleteAllTracks;
     }
+
+    public notifyCollectionChanged(): void {
+        this.collectionChanged.next();
+    }
 }

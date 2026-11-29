@@ -28,6 +28,13 @@ import { SearchServiceBase } from '../../../../services/search/search.service.ba
 import { BaseVirtualScrollBrowser } from '../base-virtual-scroll-browser';
 import { CollectionServiceBase } from '../../../../services/collection/collection.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
+import { FileMetadataFactoryBase } from '../../../../common/metadata/file-metadata.factory.base';
+import { AlbumArtworkCacheServiceBase } from '../../../../services/album-artwork-cache/album-artwork-cache.service.base';
+import { AlbumArtworkRepositoryBase } from '../../../../data/repositories/album-artwork-repository.base';
+import { TrackRepositoryBase } from '../../../../data/repositories/track-repository.base';
+import { AlbumArtworkGetter } from '../../../../services/indexing/album-artwork-getter';
+import { AlbumArtwork } from '../../../../data/entities/album-artwork';
+import { NotificationServiceBase } from '../../../../services/notification/notification.service.base';
 
 @Component({
     selector: 'app-album-browser',
@@ -58,6 +65,12 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         searchService: SearchServiceBase,
         private collectionService?: CollectionServiceBase,
         private translatorService?: TranslatorServiceBase,
+        private fileMetadataFactory?: FileMetadataFactoryBase,
+        private albumArtworkGetter?: AlbumArtworkGetter,
+        private albumArtworkCacheService?: AlbumArtworkCacheServiceBase,
+        private albumArtworkRepository?: AlbumArtworkRepositoryBase,
+        private trackRepository?: TrackRepositoryBase,
+        private notificationService?: NotificationServiceBase,
     ) {
         super(scrollPositionService, searchService);
 
@@ -513,5 +526,64 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         this.playbackService.forceShuffled();
         await this.playbackService.enqueueAndPlayTracksAsync(tracks.tracks);
+    }
+
+    public async onUpdateAlbumCoverAsync(album: AlbumModel): Promise<void> {
+        if (album == undefined) {
+            return;
+        }
+
+        try {
+            let targetTrackPath: string | undefined = album.trackPath;
+
+            if (!targetTrackPath) {
+                const tracks: TrackModels = this.trackService.getTracksForAlbums([album.albumKey]);
+                if (tracks && tracks.tracks && tracks.tracks.length > 0) {
+                    targetTrackPath = tracks.tracks[0].path;
+                }
+            }
+
+            if (!targetTrackPath) {
+                return;
+            }
+
+            if (!this.fileMetadataFactory || !this.albumArtworkGetter || !this.albumArtworkCacheService || !this.albumArtworkRepository) {
+                return;
+            }
+
+            const fileMetadata = await this.fileMetadataFactory.createAsync(targetTrackPath);
+            if (!fileMetadata) {
+                return;
+            }
+
+            const coverArtBuffer: Buffer | undefined = await this.albumArtworkGetter.getEmbeddedAlbumArtworkOnlyAsync(fileMetadata);
+
+            if (coverArtBuffer && coverArtBuffer.length > 0) {
+                const cacheId = await this.albumArtworkCacheService.addArtworkDataToCacheAsync(coverArtBuffer);
+                if (cacheId) {
+                    this.albumArtworkRepository.deleteAlbumArtworkByAlbumKey(album.albumKey);
+                    this.albumArtworkRepository.addAlbumArtwork(new AlbumArtwork(album.albumKey, cacheId.id, 1));
+                    if (this.trackRepository) {
+                        this.trackRepository.disableNeedsAlbumArtworkIndexing(album.albumKey);
+                    }
+                    album.artworkId = cacheId.id;
+                }
+            } else {
+                this.albumArtworkRepository.deleteAlbumArtworkByAlbumKey(album.albumKey);
+                album.artworkId = undefined;
+            }
+
+            if (this.notificationService) {
+                await this.notificationService.updatingAlbumArtworkAsync();
+            }
+
+            if (this.collectionService) {
+                this.collectionService.notifyCollectionChanged();
+            }
+
+            this.orderAlbums();
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not update album artwork', 'AlbumBrowserComponent', 'onUpdateAlbumCoverAsync');
+        }
     }
 }

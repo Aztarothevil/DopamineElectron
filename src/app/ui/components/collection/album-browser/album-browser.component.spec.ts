@@ -22,6 +22,15 @@ import { TrackModels } from '../../../../services/track/track-models';
 import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
+import { CollectionServiceBase } from '../../../../services/collection/collection.service.base';
+import { FileMetadataFactoryBase } from '../../../../common/metadata/file-metadata.factory.base';
+import { AlbumArtworkGetter } from '../../../../services/indexing/album-artwork-getter';
+import { AlbumArtworkCacheServiceBase } from '../../../../services/album-artwork-cache/album-artwork-cache.service.base';
+import { AlbumArtworkRepositoryBase } from '../../../../data/repositories/album-artwork-repository.base';
+import { TrackRepositoryBase } from '../../../../data/repositories/track-repository.base';
+import { NotificationServiceBase } from '../../../../services/notification/notification.service.base';
+import { IFileMetadata } from '../../../../common/metadata/i-file-metadata';
+import { AlbumArtworkCacheId } from '../../../../services/album-artwork-cache/album-artwork-cache-id';
 
 describe('AlbumBrowserComponent', () => {
     let trackServiceMock: IMock<TrackServiceBase>;
@@ -40,6 +49,13 @@ describe('AlbumBrowserComponent', () => {
     let settingsMock: SettingsMock;
     let scrollPositionServiceMock: IMock<ScrollPositionService>;
     let searchServiceMock: IMock<SearchServiceBase>;
+    let collectionServiceMock: IMock<CollectionServiceBase>;
+    let fileMetadataFactoryMock: IMock<FileMetadataFactoryBase>;
+    let albumArtworkGetterMock: IMock<AlbumArtworkGetter>;
+    let albumArtworkCacheServiceMock: IMock<AlbumArtworkCacheServiceBase>;
+    let albumArtworkRepositoryMock: IMock<AlbumArtworkRepositoryBase>;
+    let trackRepositoryMock: IMock<TrackRepositoryBase>;
+    let notificationServiceMock: IMock<NotificationServiceBase>;
     let windowSizeChanged: Subject<void>;
     let mouseButtonReleased: Subject<void>;
     let windowSizeChanged$: Observable<void>;
@@ -60,6 +76,14 @@ describe('AlbumBrowserComponent', () => {
             loggerMock.object,
             scrollPositionServiceMock.object,
             searchServiceMock.object,
+            collectionServiceMock.object,
+            translatorServiceMock.object,
+            fileMetadataFactoryMock.object,
+            albumArtworkGetterMock.object,
+            albumArtworkCacheServiceMock.object,
+            albumArtworkRepositoryMock.object,
+            trackRepositoryMock.object,
+            notificationServiceMock.object,
         );
     }
 
@@ -85,6 +109,15 @@ describe('AlbumBrowserComponent', () => {
         scrollPositionServiceMock = Mock.ofType<ScrollPositionService>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();
         searchServiceMock.setup((x) => x.delayedSearchTextChanged$).returns(() => new Subject<string>().asObservable());
+        collectionServiceMock = Mock.ofType<CollectionServiceBase>();
+        fileMetadataFactoryMock = Mock.ofType<FileMetadataFactoryBase>();
+        albumArtworkGetterMock = Mock.ofType<AlbumArtworkGetter>();
+        albumArtworkCacheServiceMock = Mock.ofType<AlbumArtworkCacheServiceBase>();
+        albumArtworkRepositoryMock = Mock.ofType<AlbumArtworkRepositoryBase>();
+        trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
+        notificationServiceMock = Mock.ofType<NotificationServiceBase>();
+        notificationServiceMock.setup((x) => x.updatingAlbumArtworkAsync()).returns(() => Promise.resolve());
+        notificationServiceMock.setup((x) => x.dismiss());
         windowSizeChanged = new Subject();
         mouseButtonReleased = new Subject();
         windowSizeChanged$ = windowSizeChanged.asObservable();
@@ -383,6 +416,7 @@ describe('AlbumBrowserComponent', () => {
             jest.useFakeTimers();
             windowSizeChanged.next();
             jest.runAllTimers();
+            jest.useRealTimers();
 
             // Assert
             albumRowsGetterMock.verify((x) => x.getAlbumRows(600, albums, AlbumOrder.byAlbumArtist, false, 134), Times.exactly(1));
@@ -413,6 +447,7 @@ describe('AlbumBrowserComponent', () => {
             jest.useFakeTimers();
             windowSizeChanged.next();
             jest.runAllTimers();
+            jest.useRealTimers();
 
             // Assert
             albumRowsGetterMock.verify(
@@ -448,6 +483,7 @@ describe('AlbumBrowserComponent', () => {
             jest.useFakeTimers();
             mouseButtonReleased.next();
             jest.runAllTimers();
+            jest.useRealTimers();
 
             // Assert
             albumRowsGetterMock.verify((x) => x.getAlbumRows(600, albums, AlbumOrder.byAlbumArtist, false, 134), Times.exactly(1));
@@ -477,6 +513,7 @@ describe('AlbumBrowserComponent', () => {
             jest.useFakeTimers();
             mouseButtonReleased.next();
             jest.runAllTimers();
+            jest.useRealTimers();
 
             // Assert
             albumRowsGetterMock.verify(
@@ -886,6 +923,66 @@ describe('AlbumBrowserComponent', () => {
             // Assert
             playbackServiceMock.verify((x) => x.forceShuffled(), Times.once());
             playbackServiceMock.verify((x) => x.enqueueAndPlayTracksAsync(tracks.tracks), Times.once());
+        });
+    });
+
+    describe('onUpdateAlbumCoverAsync', () => {
+        it('should do nothing if album is undefined', async () => {
+            const component: AlbumBrowserComponent = createComponent();
+            await component.onUpdateAlbumCoverAsync(undefined as any);
+            fileMetadataFactoryMock.verify((x) => x.createAsync(It.isAny()), Times.never());
+        });
+
+        it('should extract embedded artwork and update cache and repository when artwork is present', async () => {
+            const albumData: AlbumData = new AlbumData();
+            albumData.albumKey = 'album-key-1';
+            const album: AlbumModel = new AlbumModel(albumData, translatorServiceMock.object, applicationPathsMock.object);
+            album.trackPath = 'D:\\Music\\track1.flac';
+
+            const metadataStub: IFileMetadata = { lyrics: '' } as IFileMetadata;
+            fileMetadataFactoryMock.setup((x) => x.createAsync(It.isAny())).returns(() => Promise.resolve(metadataStub));
+
+            const artworkBuffer = Buffer.from('fake-image-bytes');
+            albumArtworkGetterMock.setup((x) => x.getEmbeddedAlbumArtworkOnlyAsync(It.isAny())).returns(() => Promise.resolve(artworkBuffer));
+
+            const cacheId = { id: 'new-cache-id' } as AlbumArtworkCacheId;
+            albumArtworkCacheServiceMock.setup((x) => x.addArtworkDataToCacheAsync(It.isAny())).returns(() => Promise.resolve(cacheId));
+
+            const component: AlbumBrowserComponent = createComponent();
+            component.albumsPersister = albumsPersisterMock.object;
+            component.albums = [album];
+
+            await component.onUpdateAlbumCoverAsync(album);
+
+            albumArtworkRepositoryMock.verify((x) => x.deleteAlbumArtworkByAlbumKey('album-key-1'), Times.once());
+            albumArtworkRepositoryMock.verify((x) => x.addAlbumArtwork(It.is<any>((a) => a.albumKey === 'album-key-1' && a.artworkId === 'new-cache-id' && a.isManuallySet === 1)), Times.once());
+            trackRepositoryMock.verify((x) => x.disableNeedsAlbumArtworkIndexing('album-key-1'), Times.once());
+            expect(album.artworkId).toEqual('new-cache-id');
+            notificationServiceMock.verify((x) => x.updatingAlbumArtworkAsync(), Times.once());
+            collectionServiceMock.verify((x) => x.notifyCollectionChanged(), Times.once());
+        });
+
+        it('should delete existing album artwork if no embedded artwork is found', async () => {
+            const albumData: AlbumData = new AlbumData();
+            albumData.albumKey = 'album-key-1';
+            albumData.artworkId = 'old-cache-id';
+            const album: AlbumModel = new AlbumModel(albumData, translatorServiceMock.object, applicationPathsMock.object);
+            album.trackPath = 'D:\\Music\\track1.flac';
+
+            const metadataStub: IFileMetadata = { lyrics: '' } as IFileMetadata;
+            fileMetadataFactoryMock.setup((x) => x.createAsync(It.isAny())).returns(() => Promise.resolve(metadataStub));
+
+            albumArtworkGetterMock.setup((x) => x.getEmbeddedAlbumArtworkOnlyAsync(It.isAny())).returns(() => Promise.resolve(undefined));
+
+            const component: AlbumBrowserComponent = createComponent();
+            component.albumsPersister = albumsPersisterMock.object;
+            component.albums = [album];
+
+            await component.onUpdateAlbumCoverAsync(album);
+
+            albumArtworkRepositoryMock.verify((x) => x.deleteAlbumArtworkByAlbumKey('album-key-1'), Times.once());
+            expect(album.artworkId).toBeUndefined();
+            collectionServiceMock.verify((x) => x.notifyCollectionChanged(), Times.once());
         });
     });
 });

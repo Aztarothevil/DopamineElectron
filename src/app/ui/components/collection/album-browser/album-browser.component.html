@@ -109,6 +109,9 @@
         <button mat-menu-item (click)="onShuffleAndPlayAsync(album)">
             <span>{{ 'shuffle' | translate }}</span>
         </button>
+        <button mat-menu-item (click)="onUpdateAlbumCoverAsync(album)">
+            <span>{{ 'update-album-cover' | translate }}</span>
+        </button>
         <mat-divider></mat-divider>
         <button mat-menu-item (click)="onDeleteAlbumAsync(album)">
             <span>{{ 'delete' | translate }}</span>
