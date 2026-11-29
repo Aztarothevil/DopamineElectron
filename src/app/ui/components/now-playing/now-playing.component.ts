@@ -119,7 +119,7 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
 
     @HostListener('document:keyup', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
-        if (event.key === ' ' && !(event.target instanceof HTMLInputElement)) {
+        if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {
             void this.playbackService.togglePlaybackAsync();
         }
     }

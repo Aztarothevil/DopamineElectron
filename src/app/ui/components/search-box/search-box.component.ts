@@ -24,6 +24,10 @@ export class SearchBoxComponent {
             return;
         }
 
+        if (event.target instanceof HTMLTextAreaElement) {
+            return;
+        }
+
         if (this.isSearchBoxFocused(input)) {
             this.handleSearchBoxKeys(event, input);
             return;

@@ -75,7 +75,7 @@ export class IndexingService implements OnDestroy {
         if (this.currentIndexingTask === 'replaygain') {
             const tracks: Track[] = this.trackRepository.getVisibleTracks() ?? [];
             this.playbackService.updateQueueTracks(tracks);
-        } else {
+        } else if (this.currentIndexingTask === 'outdated') {
             await this.albumArtworkIndexer.indexAlbumArtworkAsync();
             await this.artistArtworkIndexer.indexArtistArtworkAsync();
         }
@@ -126,7 +126,10 @@ export class IndexingService implements OnDestroy {
         }
     }
 
-    public async indexAfterTagChangeAsync(fileMetaDatas: IFileMetadata[]): Promise<void> {
+    public async indexAfterTagChangeAsync(
+        fileMetaDatas: IFileMetadata[],
+        indexAlbumArtwork: boolean = false,
+    ): Promise<void> {
         const tracks: Track[] | undefined = this.trackRepository.getTracksForPaths(fileMetaDatas.map((f) => f.path));
 
         if (!tracks) {
@@ -149,8 +152,10 @@ export class IndexingService implements OnDestroy {
             updatedTracks.push(updatedTrack);
         }
 
-        // Trigger album artwork indexing
-        await this.indexAlbumArtworkOnlyAsync(false);
+        // Trigger album artwork indexing only if explicitly requested
+        if (indexAlbumArtwork) {
+            await this.indexAlbumArtworkOnlyAsync(false);
+        }
 
         // Refresh UI
         this.playbackService.updateQueueTracks(updatedTracks);

@@ -348,6 +348,21 @@ describe('AppComponent', () => {
             keyboardEventMock.verify((x) => x.preventDefault(), Times.never());
         });
 
+        it('should not prevent the default action when space is pressed inside a textarea element', () => {
+            // Arrange
+            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
+            keyboardEventMock.setup((x) => x.type).returns(() => 'keydown');
+            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('textarea'));
+            keyboardEventMock.setup((x) => x.key).returns(() => ' ');
+            const app: AppComponent = createComponent();
+
+            // Act
+            app.handleKeyboardEvent(keyboardEventMock.object);
+
+            // Assert
+            keyboardEventMock.verify((x) => x.preventDefault(), Times.never());
+        });
+
         it('should not prevent the default action when another key then space is pressed', () => {
             // Arrange
             const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();

@@ -558,13 +558,25 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         const key = event.key ? event.key.toLowerCase() : '';
         if (key === 't') {
             event.preventDefault();
+            event.stopPropagation();
             this.addTimeStampToSelectedLyricsLine();
+            this.focusLyricsEditor();
         } else if (key === 'f') {
             event.preventDefault();
+            event.stopPropagation();
             this.jumpToCurrentLine();
+            this.focusLyricsEditor();
         } else if (key === 'r') {
             event.preventDefault();
+            event.stopPropagation();
             this.reduceTimeStampToSelectedLyricsLine();
+            this.focusLyricsEditor();
+        }
+    }
+
+    private focusLyricsEditor(): void {
+        if (this.lyricsEditor && this.lyricsEditor.nativeElement) {
+            this.lyricsEditor.nativeElement.focus();
         }
     }
 

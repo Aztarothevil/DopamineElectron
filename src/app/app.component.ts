@@ -66,7 +66,7 @@ export class AppComponent implements OnInit {
 
     @HostListener('document:keydown', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
-        if (event.key === ' ' && !(event.target instanceof HTMLInputElement)) {
+        if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement)) {
             // Prevents scrolling when pressing SPACE
             event.preventDefault();
         }

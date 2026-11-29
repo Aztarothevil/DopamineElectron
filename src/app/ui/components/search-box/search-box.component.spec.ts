@@ -165,6 +165,29 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.select(), Times.once());
         });
 
+        it('should do nothing on Ctrl+KeyF when target is a textarea', () => {
+            // Arrange
+            documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
+
+            const textarea = document.createElement('textarea');
+            const event = new KeyboardEvent('keydown', {
+                code: 'KeyF',
+                ctrlKey: true,
+                metaKey: false,
+                shiftKey: false,
+                altKey: false,
+            });
+            Object.defineProperty(event, 'target', { value: textarea });
+            const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+
+            // Act
+            component.handleKeyboardEvent(event);
+
+            // Assert
+            expect(preventDefaultSpy).not.toHaveBeenCalled();
+            appSearchBoxMock.verify((x) => x.focus(), Times.never());
+        });
+
         it('should focus appSearchBox on Meta+KeyF (macOS)', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);

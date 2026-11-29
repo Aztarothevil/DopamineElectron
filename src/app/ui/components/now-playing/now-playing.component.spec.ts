@@ -666,6 +666,21 @@ describe('NowPlayingComponent', () => {
             playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
 
+        it('should not toggle playback when space is pressed inside a textarea element', () => {
+            // Arrange
+            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
+            keyboardEventMock.setup((x) => x.type).returns(() => 'keyup');
+            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('textarea'));
+            keyboardEventMock.setup((x) => x.key).returns(() => ' ');
+            const component: NowPlayingComponent = createComponent();
+
+            // Act
+            component.handleKeyboardEvent(keyboardEventMock.object);
+
+            // Assert
+            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+        });
+
         it('should not toggle playback when another key than space is pressed', () => {
             // Arrange
             const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();

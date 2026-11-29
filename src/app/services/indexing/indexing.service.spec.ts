@@ -189,5 +189,37 @@ describe('IndexingService', () => {
             albumArtworkIndexerMock.verify((x) => x.indexAlbumArtworkAsync(), Times.never());
             expect(sut.isIndexingCollection).toBeFalsy();
         });
+
+        it('should not index album artwork when indexing task is always', async () => {
+            // Arrange
+            const sut: IndexingService = createSut();
+            settingsMock.setup((x) => x.skipRemovedFilesDuringRefresh).returns(() => true);
+            desktopMock.setup((x) => x.getApplicationDataDirectory()).returns(() => '/appData');
+
+            // Act
+            await sut.indexCollectionAlwaysAsync();
+            onIndexingWorkerExit.next();
+            await Promise.resolve();
+
+            // Assert
+            albumArtworkIndexerMock.verify((x) => x.indexAlbumArtworkAsync(), Times.never());
+            expect(sut.isIndexingCollection).toBeFalsy();
+        });
+
+        it('should index album artwork when indexing task is outdated', async () => {
+            // Arrange
+            const sut: IndexingService = createSut();
+            settingsMock.setup((x) => x.skipRemovedFilesDuringRefresh).returns(() => true);
+            desktopMock.setup((x) => x.getApplicationDataDirectory()).returns(() => '/appData');
+
+            // Act
+            await sut.indexCollectionIfOutdatedAsync();
+            onIndexingWorkerExit.next();
+            await Promise.resolve();
+
+            // Assert
+            albumArtworkIndexerMock.verify((x) => x.indexAlbumArtworkAsync(), Times.once());
+            expect(sut.isIndexingCollection).toBeFalsy();
+        });
     });
 });

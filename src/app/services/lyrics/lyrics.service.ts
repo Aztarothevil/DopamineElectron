@@ -27,6 +27,10 @@ export class LyricsService implements LyricsServiceBase {
 
     private cachedOnlineLyrics: LyricsModel | undefined;
 
+    public clearCache(): void {
+        this.cachedOnlineLyrics = undefined;
+    }
+
     public async getLyricsAsync(track: TrackModel): Promise<LyricsModel> {
         if (this.settings.showRichLyrics) {
             const srtLyrics = await this.tryGetLyricsAsync(track, this.srtLyricsGetter, 'SRT');
