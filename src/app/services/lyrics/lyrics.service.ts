@@ -10,6 +10,8 @@ import { Logger } from '../../common/logger';
 import { LyricsServiceBase } from './lyrics.service.base';
 import { SrtLyricsGetter } from './srt-lyrics-getter';
 import { ILyricsGetter } from './i-lyrics-getter';
+import { LyricsSourceType } from '../../common/api/lyrics/lyrics-source-type';
+import { FileAccessBase } from '../../common/io/file-access.base';
 
 @Injectable()
 export class LyricsService implements LyricsServiceBase {
@@ -19,6 +21,7 @@ export class LyricsService implements LyricsServiceBase {
         private srtLyricsGetter: SrtLyricsGetter,
         private onlineLyricsGetter: OnlineLyricsGetter,
         private settings: SettingsBase,
+        private fileAccess: FileAccessBase,
         private logger: Logger,
     ) {}
 
@@ -42,6 +45,8 @@ export class LyricsService implements LyricsServiceBase {
         const embeddedLyrics = await this.tryGetLyricsAsync(track, this.embeddedLyricsGetter, 'embedded');
 
         if (!StringUtils.isNullOrWhiteSpace(embeddedLyrics.plainText)) {
+            // Comportamiento del commit C#: si el archivo de audio ya tiene letra embebida y existe un .lrc local obsoleto, se borra
+            this.deleteLrcFileIfExists(track);
             return embeddedLyrics;
         }
 
@@ -58,10 +63,48 @@ export class LyricsService implements LyricsServiceBase {
             const onlineLyrics = await this.tryGetLyricsAsync(track, this.onlineLyricsGetter, 'online');
             this.cachedOnlineLyrics = onlineLyrics;
 
+            // Comportamiento del commit C# 57f6339:
+            // if (lyrics.SourceType == SourceTypeEnum.Online) { File.WriteAllText(lrcFile, lyrics.Text); }
+            if (
+                onlineLyrics &&
+                onlineLyrics.sourceType === LyricsSourceType.online &&
+                !StringUtils.isNullOrWhiteSpace(onlineLyrics.plainText)
+            ) {
+                this.saveLrcFile(track, onlineLyrics.plainText);
+            }
+
             return onlineLyrics;
         }
 
         return LyricsModel.empty(track);
+    }
+
+    private saveLrcFile(track: TrackModel, text: string): void {
+        try {
+            if (!track || StringUtils.isNullOrWhiteSpace(track.path)) {
+                return;
+            }
+            const trackPathWithoutExt = this.fileAccess.getPathWithoutExtension(track.path);
+            const lrcFilePath = `${trackPathWithoutExt}.lrc`;
+            this.fileAccess.writeToFile(lrcFilePath, text);
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not save downloaded online lyrics to .lrc file', 'LyricsService', 'saveLrcFile');
+        }
+    }
+
+    private deleteLrcFileIfExists(track: TrackModel): void {
+        try {
+            if (!track || StringUtils.isNullOrWhiteSpace(track.path)) {
+                return;
+            }
+            const trackPathWithoutExt = this.fileAccess.getPathWithoutExtension(track.path);
+            const lrcFilePath = `${trackPathWithoutExt}.lrc`;
+            if (this.fileAccess.pathExists(lrcFilePath)) {
+                this.fileAccess.deleteFileIfExistsAsync(lrcFilePath);
+            }
+        } catch {
+            // Ignorar
+        }
     }
 
     private async tryGetLyricsAsync(track: TrackModel, getter: ILyricsGetter, source: string): Promise<LyricsModel> {

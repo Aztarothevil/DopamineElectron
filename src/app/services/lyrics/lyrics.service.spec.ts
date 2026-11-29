@@ -11,6 +11,7 @@ import { Logger } from '../../common/logger';
 import { LyricsServiceBase } from './lyrics.service.base';
 import { TrackModel } from '../track/track-model';
 import { SrtLyricsGetter } from './srt-lyrics-getter';
+import { FileAccessBase } from '../../common/io/file-access.base';
 
 describe('LyricsService', () => {
     let embeddedLyricsGetterMock: IMock<EmbeddedLyricsGetter>;
@@ -18,6 +19,7 @@ describe('LyricsService', () => {
     let srtLyricsGetterMock: IMock<SrtLyricsGetter>;
     let onlineLyricsGetterMock: IMock<OnlineLyricsGetter>;
     let settingsMock: IMock<SettingsBase>;
+    let fileAccessMock: IMock<FileAccessBase>;
     let loggerMock: IMock<Logger>;
 
     let trackMock: TrackModel;
@@ -39,9 +41,13 @@ describe('LyricsService', () => {
         srtLyricsGetterMock = Mock.ofType<SrtLyricsGetter>();
         onlineLyricsGetterMock = Mock.ofType<OnlineLyricsGetter>();
         settingsMock = Mock.ofType<SettingsBase>();
+        fileAccessMock = Mock.ofType<FileAccessBase>();
         loggerMock = Mock.ofType<Logger>();
 
         trackMock = MockCreator.createTrackModel('path', 'title', 'artists');
+
+        fileAccessMock.setup((x) => x.getPathWithoutExtension(It.isAny())).returns((p) => p);
+        fileAccessMock.setup((x) => x.pathExists(It.isAny())).returns(() => false);
 
         fullEmbeddedLyricsMock = LyricsModel.plain(trackMock, 'embedded source', LyricsSourceType.embedded, 'embedded text');
         emptyEmbeddedLyricsMock = LyricsModel.plain(trackMock, '', LyricsSourceType.none, '');
@@ -71,6 +77,7 @@ describe('LyricsService', () => {
             srtLyricsGetterMock.object,
             onlineLyricsGetterMock.object,
             settingsMock.object,
+            fileAccessMock.object,
             loggerMock.object,
         );
     }
