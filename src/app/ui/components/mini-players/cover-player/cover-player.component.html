@@ -28,7 +28,11 @@
 
 <div class="cover-player__content" (contextmenu)="onCoverPlayerContextMenu($event)">
     <!-- Header: Portada a la izquierda + Metadatos a la derecha -->
-    <div class="cover-player__header" *ngIf="track">
+    <div
+        class="cover-player__header"
+        *ngIf="track"
+        [ngClass]="{ drag: !this.playbackQueueIsVisible && !this.settings.miniPlayerLockPosition }"
+    >
         <div class="cover-player__cover-container">
             <app-playback-cover-art
                 class="cover-player__cover-picture"
@@ -98,21 +102,23 @@
     </div>
 
     <!-- Centro: Letras de la canción (Scroll continuo con resaltado / Plain lyrics / Artista y Título si no hay letra) -->
-    <div class="cover-player__lyrics-body-container flex-grow">
+    <div
+        class="cover-player__lyrics-body-container flex-grow"
+        [ngClass]="{ drag: !this.playbackQueueIsVisible && !this.settings.miniPlayerLockPosition }"
+    >
         <div class="lyrics-container" #lyricsScrollContainer>
             <div *ngIf="isBusy" class="cover-player__lyrics-spinner">
                 <mat-spinner [diameter]="35"></mat-spinner>
             </div>
 
-            <div *ngIf="!isBusy" class="lyrics-body" [ngClass]="musicColorClass">
+            <div class="lyrics-body" [ngClass]="musicColorClass" *ngIf="!isBusy">
                 <!-- Letras sincronizadas con todas las líneas estilo Full Player (con scroll continuo e interactivo) -->
                 <ng-container *ngIf="hasRichLyrics">
                     <div
                         *ngFor="let line of lyricLines; let idx = index"
                         class="lyric-line"
-                        [ngClass]="{ active: line.isHighlighted || idx === activeLyricIndex, clickable: line.timestamp >= 0 }"
+                        [ngClass]="{ active: line.isHighlighted || idx === activeLyricIndex }"
                         [id]="'cover-lyric-line-' + idx"
-                        (click)="onLyricLineClick(line)"
                     >
                         {{ line.text || '&nbsp;' }}
                     </div>
@@ -139,23 +145,23 @@
     </div>
 
     <!-- Abajo: Controles de reproducción y barra de progreso -->
-    <div class="cover-player__playback-pane">
-        <app-playback-progress class="cover-player__progressbar"></app-playback-progress>
-        <div class="cover-player__playback-controls__container">
+    <div class="cover-player__playback-pane no-drag">
+        <app-playback-progress class="cover-player__progressbar no-drag"></app-playback-progress>
+        <div class="cover-player__playback-controls__container no-drag">
             <canvas
                 id="coverPlayerAudioVisualizer"
-                class="app-cover-player-controls__audio-visualizer"
+                class="app-cover-player-controls__audio-visualizer no-drag"
                 (click)="this.audioVisualizerService.cycleVisualizerStyle()"
             ></canvas>
-            <div class="cover-player__playback-controls">
+            <div class="cover-player__playback-controls no-drag">
                 <i
-                    class="cover-player-playback-controls__buttons las la-tasks pointer mr-3"
+                    class="cover-player-playback-controls__buttons las la-tasks pointer mr-3 no-drag"
                     (click)="this.openPlaybackQueue()"
                     matTooltip="{{ 'playback-queue' | translate }}"
                 ></i>
-                <app-playback-controls [canCompact]="true"></app-playback-controls>
+                <app-playback-controls [canCompact]="true" class="no-drag"></app-playback-controls>
                 <app-volume-icon
-                    class="ml-3 pointer"
+                    class="ml-3 pointer no-drag"
                     matTooltip="{{ 'volume' | translate }}"
                     (click)="this.openVolumeControl()"
                 ></app-volume-icon>

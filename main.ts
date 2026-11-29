@@ -287,12 +287,11 @@ function setInitialWindowState(mainWindow: BrowserWindow): void {
         mainWindow.setPosition(windowState.x, windowState.y);
 
         if (isCoverPlayer) {
-            mainWindow.resizable = false;
+            mainWindow.resizable = true;
             mainWindow.maximizable = false;
-            // The window minimum size (700x500) is larger than the cover player. On macOS this minimum
-            // is strictly enforced, clamping the cover player size, so we lower it before resizing.
-            mainWindow.setMinimumSize(windowState.width, windowState.height);
-            mainWindow.setContentSize(windowState.width, windowState.height);
+            // Lower minimum size for cover player to allow flexible resizing
+            mainWindow.setMinimumSize(320, 480);
+            mainWindow.setSize(windowState.width, windowState.height);
             if (isMacOS()) {
                 mainWindow.fullScreenable = false;
             }
@@ -461,7 +460,7 @@ function createMainWindow(): void {
                     const isMaximized: number = mainWindow.isMaximized() ? 1 : 0;
                     settings.set('fullPlayerPositionSizeMaximized', `${position[0]};${position[1]};${size[0]};${size[1]};${isMaximized}`);
                 } else if (settings.get('playerType') === 'cover') {
-                    settings.set('coverPlayerPosition', `${position[0]};${position[1]};350;430`);
+                    settings.set('coverPlayerPosition', `${position[0]};${position[1]};${size[0]};${size[1]}`);
                 }
             }
         }, 300),
@@ -478,7 +477,7 @@ function createMainWindow(): void {
                     const isMaximized: number = mainWindow.isMaximized() ? 1 : 0;
                     settings.set('fullPlayerPositionSizeMaximized', `${position[0]};${position[1]};${size[0]};${size[1]};${isMaximized}`);
                 } else if (settings.get('playerType') === 'cover') {
-                    settings.set('coverPlayerPosition', `${position[0]};${position[1]}`);
+                    settings.set('coverPlayerPosition', `${position[0]};${position[1]};${size[0]};${size[1]}`);
                 }
             }
         }, 300),
