@@ -4,12 +4,14 @@ import { AppearanceServiceBase } from '../../../../services/appearance/appearanc
 import { NavigationServiceBase } from '../../../../services/navigation/navigation.service.base';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
+import { SwitchPlayerService } from '../../../../services/player-switcher/switch-player.service';
 
 describe('CollectionPlaybackPaneComponent', () => {
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
     let settingsMock: IMock<SettingsBase>;
     let navigationServiceMock: IMock<NavigationServiceBase>;
     let dialogServiceMock: IMock<DialogServiceBase>;
+    let switchPlayerServiceMock: IMock<SwitchPlayerService>;
     let component: CollectionPlaybackPaneComponent;
 
     beforeEach(() => {
@@ -17,11 +19,13 @@ describe('CollectionPlaybackPaneComponent', () => {
         settingsMock = Mock.ofType<SettingsBase>();
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
+        switchPlayerServiceMock = Mock.ofType<SwitchPlayerService>();
         component = new CollectionPlaybackPaneComponent(
             appearanceServiceMock.object,
             settingsMock.object,
             navigationServiceMock.object,
             dialogServiceMock.object,
+            switchPlayerServiceMock.object,
         );
     });
 
@@ -67,14 +71,14 @@ describe('CollectionPlaybackPaneComponent', () => {
     });
 
     describe('showNowPlaying', () => {
-        it('should request to show now playing', async () => {
+        it('should toggle player', async () => {
             // Arrange
 
             // Act
             await component.showNowPlayingAsync();
 
             // Assert
-            navigationServiceMock.verify((x) => x.navigateToNowPlayingAsync(), Times.exactly(1));
+            switchPlayerServiceMock.verify((x) => x.togglePlayerAsync(), Times.exactly(1));
         });
     });
 

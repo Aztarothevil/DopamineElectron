@@ -239,8 +239,8 @@ function parseCoverPlayerWindowState(stateAsString: string): WindowState | undef
     return {
         x: parts[0],
         y: parts[1],
-        width: 350,
-        height: 430,
+        width: parts.length >= 4 && parts[2] > 0 && parts[3] > 0 ? parts[2] : 450,
+        height: parts.length >= 4 && parts[2] > 0 && parts[3] > 0 ? parts[3] : 750,
         isMaximized: 0,
     };
 }
@@ -250,7 +250,7 @@ function serializeFullPlayerWindowState(windowState: WindowState): string {
 }
 
 function serializeCoverPlayerWindowPosition(windowState: WindowState): string {
-    return `${windowState.x};${windowState.y}`;
+    return `${windowState.x};${windowState.y};${windowState.width};${windowState.height}`;
 }
 
 function setInitialWindowState(mainWindow: BrowserWindow): void {
@@ -272,11 +272,11 @@ function setInitialWindowState(mainWindow: BrowserWindow): void {
         if (isCoverPlayer) {
             const parsedCoverState = parseCoverPlayerWindowState(settings.get('coverPlayerPosition'));
             if (!parsedCoverState) {
-                const defaultCoverState: WindowState = { x: 50, y: 50, width: 350, height: 430, isMaximized: 0 };
+                const defaultCoverState: WindowState = { x: 50, y: 50, width: 450, height: 750, isMaximized: 0 };
                 settings.set('coverPlayerPosition', serializeCoverPlayerWindowPosition(defaultCoverState));
-                windowState = normalizeWindowState(defaultCoverState, { width: 350, height: 430 }).normalized;
+                windowState = normalizeWindowState(defaultCoverState, { width: 450, height: 750 }).normalized;
             } else {
-                const normalizedCoverState = normalizeWindowState(parsedCoverState, { width: 350, height: 430 });
+                const normalizedCoverState = normalizeWindowState(parsedCoverState, { width: 450, height: 750 });
                 windowState = normalizedCoverState.normalized;
                 if (normalizedCoverState.changed) {
                     settings.set('coverPlayerPosition', serializeCoverPlayerWindowPosition(windowState));
@@ -530,8 +530,8 @@ function createMainWindow(): void {
 
 function setCoverPlayer(mainWindow: BrowserWindow): void {
     const parsedCoverState = parseCoverPlayerWindowState(settings.get('coverPlayerPosition'));
-    const coverState = parsedCoverState ?? { x: 50, y: 50, width: 350, height: 430, isMaximized: 0 };
-    const normalizedCoverState = normalizeWindowState(coverState, { width: 350, height: 430 });
+    const coverState = parsedCoverState ?? { x: 50, y: 50, width: 450, height: 750, isMaximized: 0 };
+    const normalizedCoverState = normalizeWindowState(coverState, { width: 450, height: 750 });
 
     if (!parsedCoverState || normalizedCoverState.changed) {
         settings.set('coverPlayerPosition', serializeCoverPlayerWindowPosition(normalizedCoverState.normalized));
@@ -540,13 +540,11 @@ function setCoverPlayer(mainWindow: BrowserWindow): void {
     if (isMacOS()) {
         mainWindow.fullScreenable = false;
     }
-    mainWindow.resizable = false;
+    mainWindow.resizable = true;
     mainWindow.maximizable = false;
-    // The window minimum size (700x500) is larger than the cover player. On macOS this minimum
-    // is strictly enforced, clamping the cover player size, so we lower it before resizing.
-    mainWindow.setMinimumSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
+    mainWindow.setMinimumSize(320, 480);
     mainWindow.setPosition(normalizedCoverState.normalized.x, normalizedCoverState.normalized.y);
-    mainWindow.setContentSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
+    mainWindow.setSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
 }
 
 function pushFilesToQueue(files: string[], functionName: string): void {

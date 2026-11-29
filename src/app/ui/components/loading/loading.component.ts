@@ -38,7 +38,7 @@ export class LoadingComponent implements OnInit {
                 if (this.settings.playerType === 'cover') {
                     await this.navigationService.navigateToCoverPlayerAsync();
                 } else {
-                    await this.navigationService.navigateToNowPlayingAsync();
+                    await this.navigationService.navigateToCollectionAsync();
                 }
             } else {
                 await this.playbackService.RestoreQueueIfNeededAsync();

@@ -3,6 +3,7 @@ import { AppearanceServiceBase } from '../../../../services/appearance/appearanc
 import { NavigationServiceBase } from '../../../../services/navigation/navigation.service.base';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
+import { SwitchPlayerService } from '../../../../services/player-switcher/switch-player.service';
 
 @Component({
     selector: 'app-collection-playback-pane',
@@ -17,6 +18,7 @@ export class CollectionPlaybackPaneComponent {
         public settings: SettingsBase,
         private navigationService: NavigationServiceBase,
         private dialogService: DialogServiceBase,
+        private switchPlayerService: SwitchPlayerService,
     ) {}
 
     public showPlaybackQueue(): void {
@@ -24,7 +26,7 @@ export class CollectionPlaybackPaneComponent {
     }
 
     public async showNowPlayingAsync(): Promise<void> {
-        await this.navigationService.navigateToNowPlayingAsync();
+        await this.switchPlayerService.togglePlayerAsync();
     }
 
     public async showHighlightsAsync(): Promise<void> {

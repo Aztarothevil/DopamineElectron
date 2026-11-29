@@ -1,4 +1,16 @@
 <div
+    class="cover-player__backgroundimage"
+    [ngStyle]="{ 'background-image': 'url(' + background1 + ')' }"
+    [@background1Animation]="background1Animation"
+></div>
+<div
+    class="cover-player__backgroundimage"
+    [ngStyle]="{ 'background-image': 'url(' + background2 + ')' }"
+    [@background2Animation]="background2Animation"
+></div>
+<div class="cover-player__background-overlay"></div>
+
+<div
     class="cover-player__titlebar"
     [ngClass]="{ drag: !this.playbackQueueIsVisible && !this.settings.miniPlayerLockPosition }"
     [@controlsVisibility]="controlsVisibility"
@@ -13,23 +25,120 @@
         ></app-window-controls>
     </div>
 </div>
+
 <div class="cover-player__content" (contextmenu)="onCoverPlayerContextMenu($event)">
-    <div class="cover-player__cover-pane" [class.wave-progress-enabled]="this.settings.showWaveProgress">
-        <app-playback-cover-art class="cover-player-cover-pane__cover" [size]="350"></app-playback-cover-art>
-        <div class="cover-player-cover-pane__songinfo" [@songVisibility]="songVisibility">
-            <app-playback-information
-                class="mx-4"
-                [height]="100"
-                [largeFontSize]="30"
-                [smallFontSize]="15"
-                position="center"
-                [showRating]="false"
-                [showLove]="false"
-                [forceWhiteText]="true"
-            >
-            </app-playback-information>
+    <!-- Header: Portada a la izquierda + Metadatos a la derecha -->
+    <div class="cover-player__header" *ngIf="track">
+        <div class="cover-player__cover-container">
+            <app-playback-cover-art
+                class="cover-player__cover-picture"
+                [size]="160"
+                [borderRadius]="settings.showSquareImages ? 0 : 8"
+            ></app-playback-cover-art>
+            <div class="cover-player__lyrics-status mt-2" [ngClass]="musicColorClass">
+                <div class="status-item d-flex align-items-center" *ngIf="!lyrics || lyrics.sourceType === lyricsSourceTypeEnum.none">
+                    <i class="las la-cloud mr-1"></i>
+                    <span>{{ 'no-lyrics' | translate }}</span>
+                </div>
+                <div class="status-item d-flex align-items-center" *ngIf="lyrics?.sourceType === lyricsSourceTypeEnum.embedded">
+                    <i class="las la-file-audio mr-1"></i>
+                    <span>Audio file</span>
+                </div>
+                <div class="status-item d-flex align-items-center" *ngIf="lyrics?.sourceType === lyricsSourceTypeEnum.lrc">
+                    <i class="las la-file-alt mr-1"></i>
+                    <span>LRC file</span>
+                </div>
+                <div class="status-item d-flex align-items-center" *ngIf="lyrics?.sourceType === lyricsSourceTypeEnum.srt">
+                    <i class="las la-file-alt mr-1"></i>
+                    <span>SRT file</span>
+                </div>
+                <div class="status-item d-flex align-items-center" *ngIf="lyrics?.sourceType === lyricsSourceTypeEnum.online">
+                    <i class="las la-globe mr-1"></i>
+                    <span>{{ lyrics?.sourceName || 'Online' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cover-player__track-info flex-grow" [ngClass]="musicColorClass">
+            <div class="info-row">
+                <span class="info-label">{{ 'artist' | translate }}:</span>
+                <span class="info-value ellipsis" [matTooltip]="track.artists">{{ track.artists }}</span>
+            </div>
+            <div class="info-row highlighted-title">
+                <span class="info-label">{{ 'title' | translate }}:</span>
+                <span class="info-value ellipsis" [matTooltip]="track.title">{{ track.title }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">{{ 'duration' | translate }}:</span>
+                <span class="info-value">{{ track.durationInMilliseconds | formatTrackDuration }}</span>
+            </div>
+            <div class="info-row" *ngIf="track.audioType">
+                <span class="info-label">Type:</span>
+                <span class="info-value">{{ track.audioType }}</span>
+            </div>
+            <div class="info-row" *ngIf="track.bitRate > 0">
+                <span class="info-label">Bitrate:</span>
+                <span class="info-value">{{ track.bitRate }} kbps</span>
+            </div>
+            <div class="info-row" *ngIf="track.fileSizeInBytes > 0">
+                <span class="info-label">Size:</span>
+                <span class="info-value">{{ track.fileSizeInBytes | formatTotalFileSize }}</span>
+            </div>
+            <div class="info-row" *ngIf="track.path">
+                <span class="info-label">Path:</span>
+                <span class="info-value ellipsis" [matTooltip]="track.path">{{ track.path }}</span>
+            </div>
+            <div class="info-row align-items-center" *ngIf="settings.showRating">
+                <span class="info-label">{{ 'rating' | translate }}:</span>
+                <div class="info-value">
+                    <app-rating [track]="track"></app-rating>
+                </div>
+            </div>
         </div>
     </div>
+
+    <!-- Centro: Letras de la canción (Scroll continuo con resaltado / Plain lyrics / Artista y Título si no hay letra) -->
+    <div class="cover-player__lyrics-body-container flex-grow">
+        <div class="lyrics-container" #lyricsScrollContainer>
+            <div *ngIf="isBusy" class="cover-player__lyrics-spinner">
+                <mat-spinner [diameter]="35"></mat-spinner>
+            </div>
+
+            <div *ngIf="!isBusy" class="lyrics-body" [ngClass]="musicColorClass">
+                <!-- Letras sincronizadas con todas las líneas estilo Full Player (con scroll continuo e interactivo) -->
+                <ng-container *ngIf="hasRichLyrics">
+                    <div
+                        *ngFor="let line of lyricLines; let idx = index"
+                        class="lyric-line"
+                        [ngClass]="{ active: line.isHighlighted || idx === activeLyricIndex, clickable: line.timestamp >= 0 }"
+                        [id]="'cover-lyric-line-' + idx"
+                        (click)="onLyricLineClick(line)"
+                    >
+                        {{ line.text || '&nbsp;' }}
+                    </div>
+                </ng-container>
+
+                <!-- Letras sin sincronizar en texto plano -->
+                <div *ngIf="hasLyrics && !hasRichLyrics" class="plain-lyrics-body">
+                    {{ lyrics?.plainText }}
+                </div>
+
+                <!-- Si no hay letras pero hay pista reproduciéndose: Artista y Título al centro -->
+                <div *ngIf="!hasLyrics && track" class="cover-player__no-lyrics-center" [ngClass]="musicColorClass">
+                    <div class="no-lyrics-artist mb-1">{{ track.artists }}</div>
+                    <div class="no-lyrics-title">{{ track.title }}</div>
+                </div>
+
+                <!-- Si no hay pista cargada -->
+                <div *ngIf="!track" class="cover-player__no-track secondary-text">
+                    <i class="las la-music font-32px mb-2"></i>
+                    <span>{{ 'nothing-playing' | translate }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Abajo: Controles de reproducción y barra de progreso -->
     <div class="cover-player__playback-pane">
         <app-playback-progress class="cover-player__progressbar"></app-playback-progress>
         <div class="cover-player__playback-controls__container">
@@ -73,10 +182,6 @@
             <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLockPosition ? 'visible' : 'hidden'"></i>
             <span>{{ 'lock-position' | translate }}</span>
         </button>
-        <mat-divider></mat-divider>
-        <button mat-menu-item (click)="onAlwaysShowSong()">
-            <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerAlwaysShowSong ? 'visible' : 'hidden'"></i>
-            <span>{{ 'always-show-song' | translate }}</span>
-        </button>
     </ng-template>
 </mat-menu>
+
