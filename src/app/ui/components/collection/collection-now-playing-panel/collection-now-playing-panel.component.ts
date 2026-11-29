@@ -21,6 +21,9 @@ import { AppearanceServiceBase } from '../../../../services/appearance/appearanc
 import { FileMetadataFactoryBase } from '../../../../common/metadata/file-metadata.factory.base';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { IFileMetadata } from '../../../../common/metadata/i-file-metadata';
+import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
+import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
+import { Logger } from '../../../../common/logger';
 
 export interface LyricLineItem {
     text: string;
@@ -87,6 +90,9 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
         private fileMetadataFactory: FileMetadataFactoryBase,
         private indexingService: IndexingService,
         private desktop: DesktopBase,
+        private dialogService: DialogServiceBase,
+        private translatorService: TranslatorServiceBase,
+        private logger: Logger,
     ) {}
 
     public get hasLyrics(): boolean {
@@ -536,6 +542,12 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
             fileMetadata.lyrics = this.editingLyricsText;
             fileMetadata.save();
 
+            // Limpiar caché de letras online para evitar datos obsoletos
+            this.lyricsService.clearCache();
+
+            // Eliminar el archivo .lrc asociado (si existe) para que las letras embebidas tengan prioridad
+            this.lyricsService.deleteLrcFileIfExists(this.track);
+
             // Actualizar la base de datos y la interfaz mediante indexingService
             await this.indexingService.indexAfterTagChangeAsync([fileMetadata]);
 
@@ -544,7 +556,9 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
             this.previousTrackPath = '';
             await this.loadLyricsAsync(this.track);
         } catch (error) {
-            console.error('Error saving lyrics into audio file:', error);
+            this.logger.error(error, 'Error saving lyrics into audio file', 'CollectionNowPlayingPanelComponent', 'saveLyricsToAudioFileAsync');
+            const message = await this.translatorService.getAsync('save-tags-error-single-file');
+            this.dialogService.showErrorDialog(message);
         } finally {
             this.isSavingLyrics = false;
         }

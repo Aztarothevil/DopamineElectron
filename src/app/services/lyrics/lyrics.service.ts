@@ -96,7 +96,7 @@ export class LyricsService implements LyricsServiceBase {
         }
     }
 
-    private deleteLrcFileIfExists(track: TrackModel): void {
+    public deleteLrcFileIfExists(track: TrackModel): void {
         try {
             if (!track || StringUtils.isNullOrWhiteSpace(track.path)) {
                 return;
