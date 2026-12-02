@@ -507,7 +507,29 @@ export class CollectionNowPlayingPanelComponent implements OnInit, OnDestroy {
 
     public startEditingLyrics(): void {
         this.isEditingLyrics = true;
-        let text = this._lyrics?.plainText || '';
+        let text = '';
+
+        if (
+            this._lyrics?.textLines &&
+            this._lyrics?.startTimeStamps &&
+            this._lyrics.textLines.length > 0 &&
+            this._lyrics.startTimeStamps.length === this._lyrics.textLines.length
+        ) {
+            // Reconstruir líneas con sus timestamps en formato [00:00.000]
+            const startTimeStamps = this._lyrics.startTimeStamps;
+            text = this._lyrics.textLines
+                .map((lineText, idx) => `${this.formatTimestamp(Math.round(startTimeStamps[idx] * 1000))}${lineText}`)
+                .join('\n');
+        } else {
+            text = this._lyrics?.plainText || '';
+            // Normalizar timestamps existentes a formato [00:00.000] (agregando 0 al final si solo tienen 2 dígitos)
+            text = text.replace(/\[(\d{1,3}):(\d{2})[.:](\d{2})\]/g, (_match, mm: string, ss: string, cs: string) => {
+                return `[${mm.padStart(2, '0')}:${ss}.${cs}0]`;
+            });
+            text = text.replace(/\[(\d{1,3}):(\d{2}):(\d{3})\]/g, (_match, mm: string, ss: string, ms: string) => {
+                return `[${mm.padStart(2, '0')}:${ss}.${ms}]`;
+            });
+        }
 
         // Si el texto actual no contiene las líneas iniciales de metadatos [00:00.000], agregarlas al inicio
         const artist = this.track?.artists || '';
