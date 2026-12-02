@@ -1,7 +1,9 @@
-﻿const { IndexablePath } = require('./indexable-path');
+const { IndexablePath } = require('./indexable-path');
 const { FileFormats } = require('../common/application/file-formats');
 
 class IndexablePathFetcher {
+    #cachedIndexablePaths;
+
     constructor(folderRepository, directoryWalker, fileAccess, logger) {
         this.folderRepository = folderRepository;
         this.directoryWalker = directoryWalker;
@@ -10,6 +12,10 @@ class IndexablePathFetcher {
     }
 
     async getIndexablePathsForAllFoldersAsync() {
+        if (this.#cachedIndexablePaths !== undefined) {
+            return [...this.#cachedIndexablePaths];
+        }
+
         const indexablePaths = [];
         let folders = [];
 
@@ -39,7 +45,9 @@ class IndexablePathFetcher {
             }
         }
 
-        return indexablePaths;
+        this.#cachedIndexablePaths = indexablePaths;
+
+        return [...indexablePaths];
     }
 
     async getIndexablePathsForSingleFolderAsync(folder, validFileExtensions) {
@@ -83,7 +91,9 @@ class IndexablePathFetcher {
             );
         }
 
-        return indexablePaths;
+        this.#cachedIndexablePaths = indexablePaths;
+
+        return [...indexablePaths];
     }
 }
 

@@ -26,41 +26,49 @@ class TrackAdder {
 
             const loggedPercentages = new Set();
 
-            for (let i = 0; i < indexablePaths.length; i++) {
-                try {
-                    const newTrack = new Track(indexablePaths[i].path);
-                    this.trackFiller.addFileMetadataToTrack(newTrack, false);
+            const executeAdds = () => {
+                for (let i = 0; i < indexablePaths.length; i++) {
+                    try {
+                        const newTrack = new Track(indexablePaths[i].path);
+                        this.trackFiller.addFileMetadataToTrack(newTrack, false);
 
-                    this.trackRepository.addTrack(newTrack);
-                    const addedTrack = this.trackRepository.getTrackByPath(newTrack.path);
+                        this.trackRepository.addTrack(newTrack);
+                        const addedTrack = this.trackRepository.getTrackByPath(newTrack.path);
 
-                    this.folderTrackRepository.addFolderTrack(new FolderTrack(indexablePaths[i].folderId, addedTrack.trackId));
+                        this.folderTrackRepository.addFolderTrack(new FolderTrack(indexablePaths[i].folderId, addedTrack.trackId));
 
-                    numberOfAddedTracks++;
+                        numberOfAddedTracks++;
 
-                    const percentageOfAddedTracks = Math.round((numberOfAddedTracks / indexablePaths.length) * 100);
-                    const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, indexablePaths.length);
+                        const percentageOfAddedTracks = Math.round((numberOfAddedTracks / indexablePaths.length) * 100);
+                        const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, indexablePaths.length);
 
-                    if (
-                        (percentageOfProcessedTracks % 20 === 0 || percentageOfProcessedTracks === 100) &&
-                        !loggedPercentages.has(percentageOfProcessedTracks)
-                    ) {
-                        this.logger.info(`Processed ${i + 1} tracks`, 'TrackAdder', 'addTracksThatAreNotInTheDatabaseAsync');
-                        loggedPercentages.add(percentageOfProcessedTracks);
+                        if (
+                            (percentageOfProcessedTracks % 20 === 0 || percentageOfProcessedTracks === 100) &&
+                            !loggedPercentages.has(percentageOfProcessedTracks)
+                        ) {
+                            this.logger.info(`Processed ${i + 1} tracks`, 'TrackAdder', 'addTracksThatAreNotInTheDatabaseAsync');
+                            loggedPercentages.add(percentageOfProcessedTracks);
+                        }
+
+                        // Only send message once every 20 tracks or when all tracks have been added
+                        if (numberOfAddedTracks % 20 === 0 || percentageOfAddedTracks === 100) {
+                            this.workerProxy.postMessage(new AddingTracksMessage(numberOfAddedTracks, percentageOfAddedTracks));
+                        }
+                    } catch (e) {
+                        this.logger.error(
+                            e,
+                            `A problem occurred while adding track with path='${indexablePaths[i].path}'`,
+                            'TrackAdder',
+                            'addTracksThatAreNotInTheDatabaseAsync',
+                        );
                     }
-
-                    // Only send message once every 20 tracks or when all tracks have been added
-                    if (numberOfAddedTracks % 20 === 0 || percentageOfAddedTracks === 100) {
-                        this.workerProxy.postMessage(new AddingTracksMessage(numberOfAddedTracks, percentageOfAddedTracks));
-                    }
-                } catch (e) {
-                    this.logger.error(
-                        e,
-                        `A problem occurred while adding track with path='${indexablePaths[i].path}'`,
-                        'TrackAdder',
-                        'addTracksThatAreNotInTheDatabaseAsync',
-                    );
                 }
+            };
+
+            if (typeof this.trackRepository.runInTransaction === 'function') {
+                this.trackRepository.runInTransaction(executeAdds);
+            } else {
+                executeAdds();
             }
 
             timer.stop();
@@ -81,12 +89,12 @@ class TrackAdder {
         const indexablePaths = [];
 
         const allIndexablePaths = await this.indexablePathFetcher.getIndexablePathsForAllFoldersAsync();
-        const trackPaths = (this.trackRepository.getAllTracks() ?? []).map((x) => x.path);
-        const removedTrackPaths = (this.removedTrackRepository.getRemovedTracks() ?? []).map((x) => x.path);
+        const trackPathsSet = new Set((this.trackRepository.getAllTracks() ?? []).map((x) => x.path));
+        const removedTrackPathsSet = new Set((this.removedTrackRepository.getRemovedTracks() ?? []).map((x) => x.path));
 
         for (const indexablePath of allIndexablePaths) {
-            const isTrackInDatabase = trackPaths.includes(indexablePath.path);
-            const isTrackThatWasPreviouslyRemoved = removedTrackPaths.includes(indexablePath.path);
+            const isTrackInDatabase = trackPathsSet.has(indexablePath.path);
+            const isTrackThatWasPreviouslyRemoved = removedTrackPathsSet.has(indexablePath.path);
             const allowReAddingRemovedTracks = !skipRemovedFiles;
             const isTrackThatWasPreviouslyRemovedAndCanBeReAdded = isTrackThatWasPreviouslyRemoved && allowReAddingRemovedTracks;
 

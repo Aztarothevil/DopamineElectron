@@ -310,6 +310,12 @@ class TrackRepository {
         const statement = database.prepare(`${QueryParts.selectTracksQueryPart(false)} WHERE t.Path=?;`);
         return statement.get(path);
     }
+
+    runInTransaction(action) {
+        const database = this.databaseFactory.create();
+        const transaction = database.transaction(action);
+        return transaction();
+    }
 }
 
 exports.TrackRepository = TrackRepository;

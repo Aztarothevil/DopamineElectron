@@ -8,6 +8,11 @@ class TrackVerifier {
             return true;
         }
 
+        if (typeof this.fileAccess.getFileSizeAndDateModifiedInTicks === 'function') {
+            const { fileSizeInBytes, dateModifiedInTicks } = this.fileAccess.getFileSizeAndDateModifiedInTicks(track.path);
+            return track.fileSize !== fileSizeInBytes || track.dateFileModified !== dateModifiedInTicks;
+        }
+
         if (track.fileSize !== this.fileAccess.getFileSizeInBytes(track.path)) {
             return true;
         }

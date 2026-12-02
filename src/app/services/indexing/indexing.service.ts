@@ -86,16 +86,11 @@ export class IndexingService implements OnDestroy {
     }
 
     public async indexCollectionIfOutdatedAsync(): Promise<void> {
-        if (this.settings.showRefreshNotificationAtStartup) {
-            await this.notificationService.refreshingAsync();
-            await this.scheduler.sleepAsync(1000); // Wait a bit to ensure user sees a refreshing notification
-        }
         this.indexCollection('outdated');
     }
 
     public async indexCollectionAlwaysAsync(): Promise<void> {
         await this.notificationService.refreshingAsync();
-        await this.scheduler.sleepAsync(1000); // Wait a bit to ensure user sees a refreshing notification
         this.indexCollection('always');
     }
 
@@ -114,7 +109,6 @@ export class IndexingService implements OnDestroy {
             this.logger.info('Folders have changed. Indexing collection.', 'IndexingService', 'indexCollectionIfOptionsHaveChanged');
 
             await this.notificationService.refreshingAsync();
-            await this.scheduler.sleepAsync(1000); // Wait a bit to ensure user sees a refreshing notification
             this.indexCollection('always');
         } else if (this.albumGroupingHasChanged) {
             this.logger.info(

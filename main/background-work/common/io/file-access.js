@@ -1,4 +1,4 @@
-﻿const fs = require('fs-extra');
+const fs = require('fs-extra');
 const path = require('path');
 
 class FileAccess {
@@ -99,6 +99,14 @@ class FileAccess {
     getFileSizeInBytes(filePath) {
         const stats = fs.statSync(filePath);
         return stats.size;
+    }
+
+    getFileSizeAndDateModifiedInTicks(filePath) {
+        const stats = fs.statSync(filePath);
+        return {
+            fileSizeInBytes: stats.size,
+            dateModifiedInTicks: this.dateTime.convertDateToTicks(stats.mtime),
+        };
     }
 
     getFileName(fileNameOrPath) {

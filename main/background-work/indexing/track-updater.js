@@ -21,6 +21,7 @@ class TrackUpdater {
             let numberOfUpdatedTracks = 0;
 
             const loggedPercentages = new Set();
+            const tracksToUpdate = [];
 
             for (let i = 0; i < tracks.length; i++) {
                 try {
@@ -30,7 +31,7 @@ class TrackUpdater {
                         this.trackVerifier.isTrackOutOfDate(tracks[i])
                     ) {
                         const filledTrack = await this.trackFiller.addFileMetadataToTrack(tracks[i], false);
-                        this.trackRepository.updateTrack(filledTrack);
+                        tracksToUpdate.push(filledTrack);
                         numberOfUpdatedTracks++;
 
                         const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, tracks.length);
@@ -55,6 +56,20 @@ class TrackUpdater {
                         'TrackUpdater',
                         'updateTracksThatAreOutOfDateAsync',
                     );
+                }
+            }
+
+            if (tracksToUpdate.length > 0) {
+                const executeUpdates = () => {
+                    for (const trackToUpdate of tracksToUpdate) {
+                        this.trackRepository.updateTrack(trackToUpdate);
+                    }
+                };
+
+                if (typeof this.trackRepository.runInTransaction === 'function') {
+                    this.trackRepository.runInTransaction(executeUpdates);
+                } else {
+                    executeUpdates();
                 }
             }
 

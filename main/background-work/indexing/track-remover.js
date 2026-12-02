@@ -64,16 +64,24 @@ class TrackRemover {
 
             let numberOfRemovedTracks = 0;
 
-            for (const track of tracks) {
-                if (!this.fileAccess.pathExists(track.path)) {
-                    this.trackRepository.deleteTrack(track.trackId);
-                    numberOfRemovedTracks++;
-                }
+            const executeRemovals = () => {
+                for (const track of tracks) {
+                    if (!this.fileAccess.pathExists(track.path)) {
+                        this.trackRepository.deleteTrack(track.trackId);
+                        numberOfRemovedTracks++;
+                    }
 
-                // Only send message once
-                if (numberOfRemovedTracks === 1) {
-                    this.workerProxy.postMessage(new RemovingTracksMessage());
+                    // Only send message once
+                    if (numberOfRemovedTracks === 1) {
+                        this.workerProxy.postMessage(new RemovingTracksMessage());
+                    }
                 }
+            };
+
+            if (typeof this.trackRepository.runInTransaction === 'function') {
+                this.trackRepository.runInTransaction(executeRemovals);
+            } else {
+                executeRemovals();
             }
 
             timer.stop();
